@@ -1,4 +1,4 @@
-"use strict";
+import { colorizeThermal } from "./viridis.js";
 
 (() => {
   const byId = id => document.getElementById(id);
@@ -8,6 +8,7 @@
   const jump = byId("frame-number");
   const retry = byId("frame-retry");
   const status = byId("frame-status");
+  const viridis = byId("frame-viridis");
   const keys = ["rgb", "thermal", "depth", "intensity"];
   const labels = { rgb: "RGB", thermal: "Thermal", depth: "Depth", intensity: "Intensity" };
   const rawRoot = "https://raw.githubusercontent.com/kennedyk1/";
@@ -15,6 +16,32 @@
   let current;
   let worker;
   let revision = 0;
+
+  function renderMap(frame, key) {
+    if (frame !== current || !frame.maps[key]) return;
+    const map = frame.maps[key];
+    const canvas = byId(`frame-${key}`);
+    canvas.width = 640;
+    canvas.height = 512;
+    canvas.getContext("2d").putImageData(new ImageData(viridis.checked ? map.viridis : map.rgba, 640, 512), 0, 0);
+    canvas.dataset.frame = frame.name;
+    canvas.dataset.colormap = viridis.checked ? "viridis" : key === "thermal" ? "original" : "grayscale";
+    canvas.setAttribute("aria-label", `${labels[key]} · ${canvas.dataset.colormap} · ${frame.name}`);
+    canvas.hidden = false;
+    byId(`frame-${key}-placeholder`).hidden = true;
+    if (map.limits) {
+      const [low, high] = map.limits;
+      const scale = key === "depth" ? 0.004 : 1;
+      const unit = key === "depth" ? "m" : "a.u.";
+      byId(`frame-${key}-scale`).textContent = `Display contrast: ${(low * scale).toFixed(2)}–${(high * scale).toFixed(2)} ${unit}`;
+    }
+    frame.loaded.add(key);
+  }
+
+  viridis.addEventListener("change", () => {
+    viewer.dataset.colormap = viridis.checked ? "viridis" : "original";
+    if (current) for (const key of ["thermal", "depth", "intensity"]) renderMap(current, key);
+  });
 
   function updateStatus(frame) {
     if (frame !== current) return;
@@ -43,7 +70,9 @@
     image.alt = `${labels[key]} · ${frame.name}`;
     image.id = `frame-${key}`;
     image.dataset.frame = frame.name;
+    image.dataset.colormap = "original";
     image.decoding = "async";
+    if (key === "thermal") image.crossOrigin = "anonymous";
     image.src = frame.urls[key];
     let timer;
     try {
@@ -52,10 +81,21 @@
       })]);
       if (frame !== current) return;
       if (image.naturalWidth !== 640 || image.naturalHeight !== 512) throw new Error("Unexpected image size.");
-      byId(`frame-${key}`).replaceWith(image);
-      image.hidden = false;
-      byId(`frame-${key}-placeholder`).hidden = true;
-      frame.loaded.add(key);
+      if (key === "thermal") {
+        const source = document.createElement("canvas");
+        source.width = 640;
+        source.height = 512;
+        const context = source.getContext("2d", { willReadFrequently: true });
+        context.drawImage(image, 0, 0);
+        const rgba = context.getImageData(0, 0, 640, 512).data;
+        frame.maps.thermal = { rgba, viridis: colorizeThermal(rgba) };
+        renderMap(frame, "thermal");
+      } else {
+        byId(`frame-${key}`).replaceWith(image);
+        image.hidden = false;
+        byId(`frame-${key}-placeholder`).hidden = true;
+        frame.loaded.add(key);
+      }
       updateStatus(frame);
     } catch (error) {
       fail(frame, key);
@@ -67,12 +107,13 @@
   function showFrame(index) {
     if (!Number.isInteger(index) || index < 0 || index >= frames.length) return;
     for (const image of current?.preloads || []) image.src = "";
-    const frame = { index, name: frames[index], revision: ++revision, loaded: new Set(), preloads: [] };
+    const frame = { index, name: frames[index], revision: ++revision, loaded: new Set(), preloads: [], maps: {} };
     frame.urls = Object.fromEntries(keys.map(key =>
       [key, `${rawRoot}MID-3K-${key}/main/images/${encodeURIComponent(frame.name)}`]));
     current = frame;
     viewer.dataset.frame = frame.name;
     viewer.dataset.index = String(index);
+    viewer.dataset.colormap = viridis.checked ? "viridis" : "original";
     viewer.setAttribute("aria-busy", "true");
     previous.disabled = index === 0;
     next.disabled = index + 1 === frames.length;
@@ -107,18 +148,8 @@
     }
     if (data.type !== "maps") return;
     for (const key of ["depth", "intensity"]) {
-      const canvas = byId(`frame-${key}`);
-      canvas.width = data.width;
-      canvas.height = data.height;
-      canvas.getContext("2d").putImageData(new ImageData(data[key].rgba, data.width, data.height), 0, 0);
-      canvas.dataset.frame = frame.name;
-      canvas.hidden = false;
-      byId(`frame-${key}-placeholder`).hidden = true;
-      const [low, high] = data[key].limits;
-      const scale = key === "depth" ? 0.004 : 1;
-      const unit = key === "depth" ? "m" : "a.u.";
-      byId(`frame-${key}-scale`).textContent = `Display contrast: ${(low * scale).toFixed(2)}–${(high * scale).toFixed(2)} ${unit}`;
-      frame.loaded.add(key);
+      frame.maps[key] = data[key];
+      renderMap(frame, key);
     }
     updateStatus(frame);
   }
@@ -152,7 +183,7 @@
       jump.disabled = false;
       byId("frame-go").disabled = false;
       try {
-        worker = new Worker(new URL("./frame-viewer-worker.js", document.baseURI), { type: "module" });
+        worker = new Worker(new URL("./frame-viewer-worker.js?v=viridis-1", document.baseURI), { type: "module" });
         worker.onmessage = handleMaps;
         worker.onerror = () => {
           if (current) for (const key of ["depth", "intensity"]) fail(current, key);

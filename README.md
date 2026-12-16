@@ -36,9 +36,11 @@ Open the [interactive four-modality viewer](https://kennedyk1.github.io/MID-3K/#
 
 The images are loaded directly from `images/` in [MID-3K-rgb](https://github.com/kennedyk1/MID-3K-rgb/tree/main/images), [MID-3K-thermal](https://github.com/kennedyk1/MID-3K-thermal/tree/main/images), [MID-3K-depth](https://github.com/kennedyk1/MID-3K-depth/tree/main/images) and [MID-3K-intensity](https://github.com/kennedyk1/MID-3K-intensity/tree/main/images). This repository stores the frame list and viewer code; the modality PNGs remain in their dedicated repositories.
 
-Depth and intensity are single-channel **uint16 PNGs without colormap**. Depth stores **radial range `hypot(x, y, z)` in LiDAR coordinates**, with `range_metres = pixel × 0.004`; it does not store camera-axis Z depth. Intensity stores one sensor unit per pixel level. A zero range pixel has no estimate. The viewer applies grayscale contrast using the valid 2nd–98th percentile values for each frame and uses the range map to identify missing estimates; the original numeric files are unchanged.
+The **Viridis Colormap** checkbox is enabled by default and colours **thermal, depth and intensity**. RGB always keeps its original colours. Disable the checkbox to restore the original thermal appearance and grayscale depth/intensity. The checkbox recolours the current frame immediately without downloading the images again, and its selection is retained when changing frames. Thermal Viridis uses the luminance of the original 8-bit image.
 
-The bilateral parameters are **window 13 px**, **range edge threshold 0.080**, **minimum cluster points 2**, and **foreground/background ratio 0.15**. RGB and thermal retain their original image appearance. Original PNG links are available below each panel.
+Depth and intensity are single-channel **uint16 PNGs without colormap**. Depth stores **radial range `hypot(x, y, z)` in LiDAR coordinates**, with `range_metres = pixel × 0.004`; it does not store camera-axis Z depth. Intensity stores one sensor unit per pixel level. A zero range pixel has no estimate. Both display modes use the valid 2nd–98th percentile values for each frame and the range map to identify missing estimates; the original numeric files are unchanged.
+
+The bilateral parameters are **window 13 px**, **range edge threshold 0.080**, **minimum cluster points 2**, and **foreground/background ratio 0.15**. Original PNG links are available below each panel.
 
 ## Sensors and derived modalities
 

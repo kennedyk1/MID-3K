@@ -1,5 +1,6 @@
 // Decode scalar PNGs before display so uint16 sensor values retain their precision.
 // PNG filtering: https://www.w3.org/TR/png-3/#9Filters
+import { VIRIDIS } from "./viridis.js";
 const signature = [137, 80, 78, 71, 13, 10, 26, 10];
 const crcTable = Uint32Array.from({ length: 256 }, (_, value) => {
   for (let bit = 0; bit < 8; bit++) value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
@@ -98,12 +99,21 @@ export function grayscale(samples, validRange) {
   const maximum = values.length ? values[Math.ceil((values.length - 1) * 0.98)] : 1;
   const high = maximum > low ? maximum : low + 1;
   const rgba = new Uint8ClampedArray(samples.length * 4);
+  const viridis = new Uint8ClampedArray(rgba.length);
   for (let i = 0; i < samples.length; i++) {
-    const shade = validRange[i] ? 40 + Math.round(215 * Math.max(0, Math.min(1, (samples[i] - low) / (high - low)))) : 0;
+    const normalized = Math.max(0, Math.min(1, (samples[i] - low) / (high - low)));
+    const shade = validRange[i] ? 40 + Math.round(215 * normalized) : 0;
     rgba[i * 4] = rgba[i * 4 + 1] = rgba[i * 4 + 2] = shade;
     rgba[i * 4 + 3] = 255;
+    if (validRange[i]) {
+      const color = Math.round(normalized * 255) * 3;
+      viridis[i * 4] = VIRIDIS[color];
+      viridis[i * 4 + 1] = VIRIDIS[color + 1];
+      viridis[i * 4 + 2] = VIRIDIS[color + 2];
+    }
+    viridis[i * 4 + 3] = 255;
   }
-  return { rgba, limits: [low, high] };
+  return { rgba, viridis, limits: [low, high] };
 }
 
 if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope) {
@@ -127,7 +137,8 @@ if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScop
       const depthMap = grayscale(depth.samples, depth.samples);
       const intensityMap = grayscale(intensity.samples, depth.samples);
       self.postMessage({ type: "maps", revision, width: 640, height: 512,
-        depth: depthMap, intensity: intensityMap }, [depthMap.rgba.buffer, intensityMap.rgba.buffer]);
+        depth: depthMap, intensity: intensityMap }, [depthMap.rgba.buffer, depthMap.viridis.buffer,
+          intensityMap.rgba.buffer, intensityMap.viridis.buffer]);
     } catch (error) {
       if (active === controller) self.postMessage({ type: "error", revision,
         message: controller.signal.aborted ? "Image loading timed out. Please retry." : error.message });

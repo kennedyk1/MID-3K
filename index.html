@@ -101,6 +101,8 @@
     .frame-toolbar button:hover:enabled, #frame-retry:hover { border-color: var(--accent); color: var(--accent-dark); }
     .frame-toolbar button:disabled, .frame-toolbar input:disabled { opacity: .45; cursor: default; }
     .frame-toolbar input { width: 6rem; }
+    .frame-colormap { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; font-weight: 750; }
+    .frame-colormap input { width: 18px; height: 18px; min-height: 18px; padding: 0; margin: 0; accent-color: var(--accent); cursor: pointer; }
     .frame-navigation output { min-width: 6.2rem; text-align: center; font-variant-numeric: tabular-nums; }
     :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
     .frame-name { display: block; margin-top: 14px; overflow-wrap: anywhere; font-size: .88rem; }
@@ -248,6 +250,7 @@ git clone https://github.com/kennedyk1/MID-3K-pcd.git</code></pre>
               <input id="frame-number" type="number" min="1" step="1" required disabled>
               <button id="frame-go" type="submit" disabled>Go</button>
             </form>
+            <label class="frame-colormap"><input id="frame-viridis" type="checkbox" checked> Viridis Colormap</label>
           </div>
           <code id="frame-name" class="frame-name"></code>
           <p id="frame-status" role="status" aria-live="polite">Loading the frame list…</p>
@@ -259,22 +262,22 @@ git clone https://github.com/kennedyk1/MID-3K-pcd.git</code></pre>
               <a id="frame-rgb-source" class="frame-source" href="https://github.com/kennedyk1/MID-3K-rgb/tree/main/images" target="_blank" rel="noopener">Original RGB PNG ↗</a>
             </article>
             <article class="sensor">
-              <div class="frame-media"><img id="frame-thermal" alt="Thermal frame" hidden><span id="frame-thermal-placeholder" class="frame-placeholder">Loading Thermal…</span></div>
+              <div class="frame-media"><canvas id="frame-thermal" role="img" aria-label="Thermal frame" hidden></canvas><span id="frame-thermal-placeholder" class="frame-placeholder">Loading Thermal…</span></div>
               <h3>Thermal</h3><p>FLIR Boson 640 LWIR · 640 × 512</p>
               <a id="frame-thermal-source" class="frame-source" href="https://github.com/kennedyk1/MID-3K-thermal/tree/main/images" target="_blank" rel="noopener">Original thermal PNG ↗</a>
             </article>
             <article class="sensor">
-              <div class="frame-media"><canvas id="frame-depth" role="img" aria-label="Densified radial range in grayscale" hidden></canvas><span id="frame-depth-placeholder" class="frame-placeholder">Loading Depth…</span></div>
+              <div class="frame-media"><canvas id="frame-depth" role="img" aria-label="Densified radial range" hidden></canvas><span id="frame-depth-placeholder" class="frame-placeholder">Loading Depth…</span></div>
               <h3>Depth</h3><p>Radial range · 640 × 512 · 4 mm/level</p><span id="frame-depth-scale" class="frame-scale"></span>
               <a id="frame-depth-source" class="frame-source" href="https://github.com/kennedyk1/MID-3K-depth/tree/main/images" target="_blank" rel="noopener">Original 16-bit range PNG ↗</a>
             </article>
             <article class="sensor">
-              <div class="frame-media"><canvas id="frame-intensity" role="img" aria-label="Densified intensity in grayscale" hidden></canvas><span id="frame-intensity-placeholder" class="frame-placeholder">Loading Intensity…</span></div>
+              <div class="frame-media"><canvas id="frame-intensity" role="img" aria-label="Densified intensity" hidden></canvas><span id="frame-intensity-placeholder" class="frame-placeholder">Loading Intensity…</span></div>
               <h3>Intensity</h3><p>Sensor intensity · 640 × 512 · 1 unit/level</p><span id="frame-intensity-scale" class="frame-scale"></span>
               <a id="frame-intensity-source" class="frame-source" href="https://github.com/kennedyk1/MID-3K-intensity/tree/main/images" target="_blank" rel="noopener">Original 16-bit intensity PNG ↗</a>
             </article>
           </div>
-          <p class="frame-note">All four panels show the same filename, in metadata order. Range and intensity use grayscale display contrast from the valid 2nd–98th percentile values for each frame; original 16-bit values are unchanged. Black range pixels have no estimate. Bilateral parameters: window 13 px, range edge 0.080, minimum cluster 2 points, foreground/background ratio 0.15.</p>
+          <p class="frame-note">All four panels show the same filename, in metadata order. Viridis Colormap colours thermal, depth and intensity; turn it off for the original thermal appearance and grayscale depth/intensity. RGB keeps its original colours. Range and intensity use display contrast from valid 2nd–98th percentile values for each frame; original 16-bit values are unchanged. Black range pixels have no estimate. Bilateral parameters: window 13 px, range edge 0.080, minimum cluster 2 points, foreground/background ratio 0.15.</p>
           <noscript><p>Enable JavaScript to browse synchronized frames, or open the four modality repositories above.</p></noscript>
         </div>
         <div class="sensor-grid hardware-grid">
@@ -412,6 +415,6 @@ T_thermal_from_color =
   <footer>
     <div class="wrap"><span>MID-3K · Multimodal ISR Dataset</span><span><a href="https://github.com/kennedyk1/MID-3K/blob/main/README.md">Technical README</a> · <a href="https://github.com/kennedyk1/MID-3K">GitHub repository</a></span></div>
   </footer>
-  <script src="frame-viewer.js" defer></script>
+  <script type="module" src="frame-viewer.js?v=viridis-1"></script>
 </body>
 </html>
