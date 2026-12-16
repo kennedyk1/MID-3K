@@ -262,7 +262,7 @@ git clone https://github.com/kennedyk1/MID-3K-pcd.git</code></pre>
               <a id="frame-rgb-source" class="frame-source" href="https://github.com/kennedyk1/MID-3K-rgb/tree/main/images" target="_blank" rel="noopener">Original RGB PNG ↗</a>
             </article>
             <article class="sensor">
-              <div class="frame-media"><canvas id="frame-thermal" role="img" aria-label="Thermal frame" hidden></canvas><span id="frame-thermal-placeholder" class="frame-placeholder">Loading Thermal…</span></div>
+              <div class="frame-media"><img id="frame-thermal" alt="Thermal frame" hidden><span id="frame-thermal-placeholder" class="frame-placeholder">Loading Thermal…</span></div>
               <h3>Thermal</h3><p>FLIR Boson 640 LWIR · 640 × 512</p>
               <a id="frame-thermal-source" class="frame-source" href="https://github.com/kennedyk1/MID-3K-thermal/tree/main/images" target="_blank" rel="noopener">Original thermal PNG ↗</a>
             </article>
@@ -277,7 +277,7 @@ git clone https://github.com/kennedyk1/MID-3K-pcd.git</code></pre>
               <a id="frame-intensity-source" class="frame-source" href="https://github.com/kennedyk1/MID-3K-intensity/tree/main/images" target="_blank" rel="noopener">Original 16-bit intensity PNG ↗</a>
             </article>
           </div>
-          <p class="frame-note">All four panels show the same filename, in metadata order. Viridis Colormap colours thermal, depth and intensity; turn it off for the original thermal appearance and grayscale depth/intensity. RGB keeps its original colours. Range and intensity use display contrast from valid 2nd–98th percentile values for each frame; original 16-bit values are unchanged. Black range pixels have no estimate. Bilateral parameters: window 13 px, range edge 0.080, minimum cluster 2 points, foreground/background ratio 0.15.</p>
+          <p class="frame-note">All four panels show the same filename, in metadata order. Viridis Colormap colours only depth/range and intensity; turn it off for grayscale depth/intensity. RGB and thermal always keep their original appearance. Range and intensity use display contrast from valid 2nd–98th percentile values for each frame; original 16-bit values are unchanged. Black range pixels have no estimate. Bilateral parameters: window 13 px, range edge 0.080, minimum cluster 2 points, foreground/background ratio 0.15.</p>
           <noscript><p>Enable JavaScript to browse synchronized frames, or open the four modality repositories above.</p></noscript>
         </div>
         <div class="sensor-grid hardware-grid">
@@ -415,6 +415,6 @@ T_thermal_from_color =
   <footer>
     <div class="wrap"><span>MID-3K · Multimodal ISR Dataset</span><span><a href="https://github.com/kennedyk1/MID-3K/blob/main/README.md">Technical README</a> · <a href="https://github.com/kennedyk1/MID-3K">GitHub repository</a></span></div>
   </footer>
-  <script type="module" src="frame-viewer.js?v=viridis-1"></script>
+  <script type="module" src="frame-viewer.js?v=viridis-2"></script>
 </body>
 </html>

@@ -1,5 +1,3 @@
-import { colorizeThermal } from "./viridis.js";
-
 (() => {
   const byId = id => document.getElementById(id);
   const viewer = byId("frame-viewer");
@@ -25,7 +23,7 @@ import { colorizeThermal } from "./viridis.js";
     canvas.height = 512;
     canvas.getContext("2d").putImageData(new ImageData(viridis.checked ? map.viridis : map.rgba, 640, 512), 0, 0);
     canvas.dataset.frame = frame.name;
-    canvas.dataset.colormap = viridis.checked ? "viridis" : key === "thermal" ? "original" : "grayscale";
+    canvas.dataset.colormap = viridis.checked ? "viridis" : "grayscale";
     canvas.setAttribute("aria-label", `${labels[key]} · ${canvas.dataset.colormap} · ${frame.name}`);
     canvas.hidden = false;
     byId(`frame-${key}-placeholder`).hidden = true;
@@ -40,7 +38,7 @@ import { colorizeThermal } from "./viridis.js";
 
   viridis.addEventListener("change", () => {
     viewer.dataset.colormap = viridis.checked ? "viridis" : "original";
-    if (current) for (const key of ["thermal", "depth", "intensity"]) renderMap(current, key);
+    if (current) for (const key of ["depth", "intensity"]) renderMap(current, key);
   });
 
   function updateStatus(frame) {
@@ -72,7 +70,6 @@ import { colorizeThermal } from "./viridis.js";
     image.dataset.frame = frame.name;
     image.dataset.colormap = "original";
     image.decoding = "async";
-    if (key === "thermal") image.crossOrigin = "anonymous";
     image.src = frame.urls[key];
     let timer;
     try {
@@ -81,21 +78,10 @@ import { colorizeThermal } from "./viridis.js";
       })]);
       if (frame !== current) return;
       if (image.naturalWidth !== 640 || image.naturalHeight !== 512) throw new Error("Unexpected image size.");
-      if (key === "thermal") {
-        const source = document.createElement("canvas");
-        source.width = 640;
-        source.height = 512;
-        const context = source.getContext("2d", { willReadFrequently: true });
-        context.drawImage(image, 0, 0);
-        const rgba = context.getImageData(0, 0, 640, 512).data;
-        frame.maps.thermal = { rgba, viridis: colorizeThermal(rgba) };
-        renderMap(frame, "thermal");
-      } else {
-        byId(`frame-${key}`).replaceWith(image);
-        image.hidden = false;
-        byId(`frame-${key}-placeholder`).hidden = true;
-        frame.loaded.add(key);
-      }
+      byId(`frame-${key}`).replaceWith(image);
+      image.hidden = false;
+      byId(`frame-${key}-placeholder`).hidden = true;
+      frame.loaded.add(key);
       updateStatus(frame);
     } catch (error) {
       fail(frame, key);
@@ -183,7 +169,7 @@ import { colorizeThermal } from "./viridis.js";
       jump.disabled = false;
       byId("frame-go").disabled = false;
       try {
-        worker = new Worker(new URL("./frame-viewer-worker.js?v=viridis-1", document.baseURI), { type: "module" });
+        worker = new Worker(new URL("./frame-viewer-worker.js?v=viridis-2", document.baseURI), { type: "module" });
         worker.onmessage = handleMaps;
         worker.onerror = () => {
           if (current) for (const key of ["depth", "intensity"]) fail(current, key);
