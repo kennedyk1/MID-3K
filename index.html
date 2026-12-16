@@ -23,6 +23,7 @@
     }
 
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
@@ -92,21 +93,42 @@
     .clone-panel p { margin: 12px 0 0; color: var(--muted); font-size: .92rem; }
     .clone-panel pre { margin-top: 15px; }
     .sensor img { display: block; width: 100%; aspect-ratio: 5 / 4; margin-bottom: 15px; object-fit: cover; background: #e9ece8; }
+    .frame-viewer { margin-top: 30px; }
+    .frame-toolbar, .frame-navigation, .frame-jump { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .frame-toolbar { justify-content: space-between; padding: 18px; border: 1px solid var(--line); background: white; }
+    .frame-toolbar button, .frame-toolbar input, #frame-retry { min-height: 44px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 6px; background: white; color: var(--ink); font: inherit; }
+    .frame-toolbar button, #frame-retry { cursor: pointer; font-weight: 750; }
+    .frame-toolbar button:hover:enabled, #frame-retry:hover { border-color: var(--accent); color: var(--accent-dark); }
+    .frame-toolbar button:disabled, .frame-toolbar input:disabled { opacity: .45; cursor: default; }
+    .frame-toolbar input { width: 6rem; }
+    .frame-navigation output { min-width: 6.2rem; text-align: center; font-variant-numeric: tabular-nums; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .frame-name { display: block; margin-top: 14px; overflow-wrap: anywhere; font-size: .88rem; }
+    #frame-status { margin: 8px 0 0; color: var(--muted); }
+    .frame-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+    .frame-grid .sensor { min-width: 0; padding: 14px; }
+    .frame-media { position: relative; aspect-ratio: 5 / 4; margin-bottom: 15px; background: #111; }
+    .sensor .frame-media > img, .frame-media > canvas { display: block; width: 100%; height: 100%; margin: 0; object-fit: contain; }
+    .frame-placeholder { position: absolute; inset: 0; display: grid; align-content: center; padding: 12px; color: #ddd; text-align: center; font-size: .84rem; }
+    .frame-source { display: inline-block; margin-top: 10px; font-size: .85rem; }
+    .frame-scale { display: block; margin-top: 6px; font-size: .76rem; color: var(--muted); }
+    .frame-note { color: var(--muted); font-size: .88rem; }
+    .hardware-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
     .callout { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; margin-top: 30px; padding: 23px; border-left: 4px solid var(--isr-red); background: #fff1f3; }
     .callout b { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 50%; color: white; background: var(--isr-red-dark); font-family: Georgia, serif; }
     .callout p { margin: 0; }
 
     .calibration-image { display: block; width: 100%; margin: 30px 0; border: 1px solid var(--line); }
-    .matrix-list { display: grid; gap: 16px; }
+    .matrix-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
     details { border: 1px solid var(--line); background: var(--panel); }
-    summary { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; padding: 21px 23px; cursor: pointer; list-style: none; }
+    summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 21px 23px; cursor: pointer; list-style: none; }
     summary::-webkit-details-marker { display: none; }
     summary::after { content: "+"; color: var(--isr-red); font-size: 1.6rem; font-weight: 400; }
     details[open] summary { border-bottom: 1px solid var(--line); }
     details[open] summary::after { content: "−"; }
     summary strong { display: block; font-size: 1.2rem; letter-spacing: -.02em; }
-    summary span { color: var(--muted); font-family: "SFMono-Regular", Consolas, monospace; font-size: .82rem; }
+    summary span { min-width: 0; overflow-wrap: anywhere; color: var(--muted); font-family: "SFMono-Regular", Consolas, monospace; font-size: .82rem; }
     .matrix-content { padding: 23px; }
     .matrix-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
     .tag { padding: 4px 8px; border-radius: 999px; color: var(--isr-red-dark); background: #fde7eb; font-size: .77rem; font-weight: 750; }
@@ -128,7 +150,7 @@
       .hero { padding: 62px 0; }
       .hero-grid { grid-template-columns: 1fr; gap: 28px; }
       .hero-art { max-width: 540px; }
-      .stats, .repository-grid, .sensor-grid { grid-template-columns: 1fr 1fr; }
+      .stats, .repository-grid, .sensor-grid, .frame-grid { grid-template-columns: 1fr 1fr; }
       .repo--lidar { grid-column: span 2; }
     }
     @media (max-width: 560px) {
@@ -138,7 +160,9 @@
       .brand > span:last-child { font-size: .85rem; white-space: nowrap; }
       nav { flex: 1 1 0; gap: 7px 10px; }
       nav a { font-size: .72rem; }
-      .stats, .repository-grid, .sensor-grid { grid-template-columns: 1fr; }
+      .stats, .repository-grid, .sensor-grid, .frame-grid { grid-template-columns: 1fr; }
+      .frame-toolbar { padding: 12px; }
+      .frame-navigation { justify-content: space-between; width: 100%; gap: 6px; }
       .repo--lidar { grid-column: span 1; }
       .stat { padding: 19px; }
       .hero-art { padding: 13px; }
@@ -192,8 +216,8 @@
         <div class="repository-grid">
           <article class="repo"><h3>RGB</h3><p>Colour images and YOLO labels.</p><a href="https://github.com/kennedyk1/MID-3K-rgb">Open MID-3K-rgb →</a></article>
           <article class="repo"><h3>Thermal</h3><p>Thermal images and YOLO labels.</p><a href="https://github.com/kennedyk1/MID-3K-thermal">Open MID-3K-thermal →</a></article>
-          <article class="repo"><h3>Depth</h3><p>LiDAR-derived depth images and labels.</p><a href="https://github.com/kennedyk1/MID-3K-depth">Open MID-3K-depth →</a></article>
-          <article class="repo"><h3>Intensity</h3><p>LiDAR-derived intensity images and labels.</p><a href="https://github.com/kennedyk1/MID-3K-intensity">Open MID-3K-intensity →</a></article>
+          <article class="repo"><h3>Depth</h3><p>Bilateral-densified radial range and labels.</p><a href="https://github.com/kennedyk1/MID-3K-depth">Open MID-3K-depth →</a></article>
+          <article class="repo"><h3>Intensity</h3><p>Bilateral-densified intensity and labels.</p><a href="https://github.com/kennedyk1/MID-3K-intensity">Open MID-3K-intensity →</a></article>
           <article class="repo repo--lidar"><h3>Raw LiDAR point clouds</h3><p>Original point clouds are in the <code>pcd/</code> directory of the dedicated repository. The high-resolution Ouster OS1-64-U LiDAR has 64 vertical channels and 2,048 horizontal points per scan. Use the COLOR–LiDAR or THERMAL–LiDAR matrix below for projection.</p><a href="https://github.com/kennedyk1/MID-3K-pcd/tree/main/pcd">Open MID-3K-pcd / pcd →</a></article>
         </div>
         <div class="clone-panel">
@@ -211,12 +235,49 @@ git clone https://github.com/kennedyk1/MID-3K-pcd.git</code></pre>
       <section id="sensors">
         <p class="section-label">Sensor configuration</p>
         <h2>Acquisition hardware and derived image products.</h2>
-        <p class="section-intro">Data was collected using ROS on a Clearpath Jackal in DEEC and DEI indoor environments at the University of Coimbra. Depth and intensity are dense representations generated by projecting Ouster OS1-64-U points onto the RGB image plane. The LiDAR has 64 vertical channels and 2,048 horizontal points per scan.</p>
-        <div class="sensor-grid">
-          <article class="sensor"><img src="img_files/r.png" alt="Sample RGB frame"><h3>RGB</h3><p>Ximea MQ013CG-E2 · 640 × 512 · YOLO <code>xywhn</code></p></article>
-          <article class="sensor"><img src="img_files/t.png" alt="Sample thermal frame"><h3>Thermal</h3><p>FLIR Boson 640 LWIR · 640 × 512 · YOLO <code>xywhn</code></p></article>
-          <article class="sensor"><img src="img_files/d.png" alt="Sample depth frame"><h3>Depth</h3><p>Ouster OS1-64-U derived · 640 × 512 · YOLO <code>xywhn</code></p></article>
-          <article class="sensor"><img src="img_files/i.png" alt="Sample intensity frame"><h3>Intensity</h3><p>Ouster OS1-64-U derived · 640 × 512 · YOLO <code>xywhn</code></p></article>
+        <p class="section-intro">Data was collected using ROS on a Clearpath Jackal in DEEC and DEI indoor environments at the University of Coimbra. Depth and intensity are generated by projecting Ouster OS1-64-U points onto the RGB image plane and applying bilateral interpolation. The LiDAR has 64 vertical channels and 2,048 horizontal points per scan.</p>
+        <div id="frame-viewer" class="frame-viewer" aria-label="Synchronized multimodal frame viewer" aria-busy="true">
+          <div class="frame-toolbar">
+            <div class="frame-navigation" role="group" aria-label="Frame navigation">
+              <button id="frame-previous" type="button" disabled>← Previous</button>
+              <output id="frame-counter" aria-label="Current frame">0 / 3,083</output>
+              <button id="frame-next" type="button" disabled>Next →</button>
+            </div>
+            <form id="frame-jump" class="frame-jump">
+              <label for="frame-number">Go to frame</label>
+              <input id="frame-number" type="number" min="1" step="1" required disabled>
+              <button id="frame-go" type="submit" disabled>Go</button>
+            </form>
+          </div>
+          <code id="frame-name" class="frame-name"></code>
+          <p id="frame-status" role="status" aria-live="polite">Loading the frame list…</p>
+          <button id="frame-retry" type="button" hidden>Retry frame</button>
+          <div class="frame-grid">
+            <article class="sensor">
+              <div class="frame-media"><img id="frame-rgb" alt="RGB frame" hidden><span id="frame-rgb-placeholder" class="frame-placeholder">Loading RGB…</span></div>
+              <h3>RGB</h3><p>Ximea MQ013CG-E2 · 640 × 512</p>
+              <a id="frame-rgb-source" class="frame-source" href="https://github.com/kennedyk1/MID-3K-rgb/tree/main/images" target="_blank" rel="noopener">Original RGB PNG ↗</a>
+            </article>
+            <article class="sensor">
+              <div class="frame-media"><img id="frame-thermal" alt="Thermal frame" hidden><span id="frame-thermal-placeholder" class="frame-placeholder">Loading Thermal…</span></div>
+              <h3>Thermal</h3><p>FLIR Boson 640 LWIR · 640 × 512</p>
+              <a id="frame-thermal-source" class="frame-source" href="https://github.com/kennedyk1/MID-3K-thermal/tree/main/images" target="_blank" rel="noopener">Original thermal PNG ↗</a>
+            </article>
+            <article class="sensor">
+              <div class="frame-media"><canvas id="frame-depth" role="img" aria-label="Densified radial range in grayscale" hidden></canvas><span id="frame-depth-placeholder" class="frame-placeholder">Loading Depth…</span></div>
+              <h3>Depth</h3><p>Radial range · 640 × 512 · 4 mm/level</p><span id="frame-depth-scale" class="frame-scale"></span>
+              <a id="frame-depth-source" class="frame-source" href="https://github.com/kennedyk1/MID-3K-depth/tree/main/images" target="_blank" rel="noopener">Original 16-bit range PNG ↗</a>
+            </article>
+            <article class="sensor">
+              <div class="frame-media"><canvas id="frame-intensity" role="img" aria-label="Densified intensity in grayscale" hidden></canvas><span id="frame-intensity-placeholder" class="frame-placeholder">Loading Intensity…</span></div>
+              <h3>Intensity</h3><p>Sensor intensity · 640 × 512 · 1 unit/level</p><span id="frame-intensity-scale" class="frame-scale"></span>
+              <a id="frame-intensity-source" class="frame-source" href="https://github.com/kennedyk1/MID-3K-intensity/tree/main/images" target="_blank" rel="noopener">Original 16-bit intensity PNG ↗</a>
+            </article>
+          </div>
+          <p class="frame-note">All four panels show the same filename, in metadata order. Range and intensity use grayscale display contrast from the valid 2nd–98th percentile values for each frame; original 16-bit values are unchanged. Black range pixels have no estimate. Bilateral parameters: window 13 px, range edge 0.080, minimum cluster 2 points, foreground/background ratio 0.15.</p>
+          <noscript><p>Enable JavaScript to browse synchronized frames, or open the four modality repositories above.</p></noscript>
+        </div>
+        <div class="sensor-grid hardware-grid">
           <article class="sensor"><img src="img_files/jackal.png" alt="Sensor installation on the Jackal robot"><h3>Mobile platform</h3><p>Clearpath Jackal carrying the RGB camera, thermal camera, and Ouster OS1-64-U LiDAR.</p></article>
           <article class="sensor"><img src="img_files/calib.png" alt="Calibration target examples"><h3>Calibration target</h3><p>RGB and thermal checkerboard observations, with an example LiDAR-to-RGB point projection.</p></article>
         </div>
@@ -308,7 +369,7 @@ T_thermal_from_color =
 
       <section id="summary">
         <p class="section-label">Dataset statistics</p>
-        <h2>Data files, annotations, and repository sizes.</h2>
+        <h2>Data files, annotations, and image payloads.</h2>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Metric</th><th>RGB</th><th>Thermal</th><th>Depth</th><th>Intensity</th><th>LiDAR point clouds</th></tr></thead>
@@ -316,7 +377,7 @@ T_thermal_from_color =
               <tr><td>Images / point clouds</td><td>3,083</td><td>3,083</td><td>3,083</td><td>3,083</td><td>3,083</td></tr>
               <tr><td>Annotation files</td><td>3,083</td><td>3,083</td><td>3,083</td><td>3,083</td><td>—</td></tr>
               <tr><td>Person annotations</td><td>10,824</td><td>10,881</td><td>10,824¹</td><td>10,824¹</td><td>—</td></tr>
-              <tr><td>Approx. repository size</td><td>1.3 GB</td><td>1.3 GB</td><td>977 MB</td><td>1.7 GB</td><td>6.5 GB</td></tr>
+              <tr><td>Image payload (PNG)</td><td>1.28 GB</td><td>1.27 GB</td><td>485.5 MB</td><td>402.9 MB</td><td>—</td></tr>
               <tr><td>Annotation format</td><td>YOLO xywhn</td><td>YOLO xywhn</td><td>YOLO xywhn</td><td>YOLO xywhn</td><td>—</td></tr>
             </tbody>
           </table>
@@ -351,5 +412,6 @@ T_thermal_from_color =
   <footer>
     <div class="wrap"><span>MID-3K · Multimodal ISR Dataset</span><span><a href="https://github.com/kennedyk1/MID-3K/blob/main/README.md">Technical README</a> · <a href="https://github.com/kennedyk1/MID-3K">GitHub repository</a></span></div>
   </footer>
+  <script src="frame-viewer.js" defer></script>
 </body>
 </html>
