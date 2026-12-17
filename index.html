@@ -113,7 +113,6 @@
     .sensor .frame-media > img, .frame-media > canvas { display: block; width: 100%; height: 100%; margin: 0; object-fit: contain; }
     .frame-placeholder { position: absolute; inset: 0; display: grid; align-content: center; padding: 12px; color: #ddd; text-align: center; font-size: .84rem; }
     .frame-source { display: inline-block; margin-top: 10px; font-size: .85rem; }
-    .frame-scale { display: block; margin-top: 6px; font-size: .76rem; color: var(--muted); }
     .frame-note { color: var(--muted); font-size: .88rem; }
     .hardware-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
@@ -258,22 +257,22 @@ git clone https://github.com/kennedyk1/MID-3K-pcd.git</code></pre>
           <div class="frame-grid">
             <article class="sensor">
               <div class="frame-media"><img id="frame-rgb" alt="RGB frame" hidden><span id="frame-rgb-placeholder" class="frame-placeholder">Loading RGB…</span></div>
-              <h3>RGB</h3><p>Ximea MQ013CG-E2 · 640 × 512</p>
+              <h3>RGB</h3>
               <a id="frame-rgb-source" class="frame-source" href="https://github.com/kennedyk1/MID-3K-rgb/tree/main/images" target="_blank" rel="noopener">Original RGB PNG ↗</a>
             </article>
             <article class="sensor">
               <div class="frame-media"><img id="frame-thermal" alt="Thermal frame" hidden><span id="frame-thermal-placeholder" class="frame-placeholder">Loading Thermal…</span></div>
-              <h3>Thermal</h3><p>FLIR Boson 640 LWIR · 640 × 512</p>
+              <h3>Thermal</h3>
               <a id="frame-thermal-source" class="frame-source" href="https://github.com/kennedyk1/MID-3K-thermal/tree/main/images" target="_blank" rel="noopener">Original thermal PNG ↗</a>
             </article>
             <article class="sensor">
               <div class="frame-media"><canvas id="frame-depth" role="img" aria-label="Densified radial range" hidden></canvas><span id="frame-depth-placeholder" class="frame-placeholder">Loading Depth…</span></div>
-              <h3>Depth</h3><p>Radial range · 640 × 512 · 4 mm/level</p><span id="frame-depth-scale" class="frame-scale"></span>
+              <h3>Depth</h3>
               <a id="frame-depth-source" class="frame-source" href="https://github.com/kennedyk1/MID-3K-depth/tree/main/images" target="_blank" rel="noopener">Original 16-bit range PNG ↗</a>
             </article>
             <article class="sensor">
               <div class="frame-media"><canvas id="frame-intensity" role="img" aria-label="Densified intensity" hidden></canvas><span id="frame-intensity-placeholder" class="frame-placeholder">Loading Intensity…</span></div>
-              <h3>Intensity</h3><p>Sensor intensity · 640 × 512 · 1 unit/level</p><span id="frame-intensity-scale" class="frame-scale"></span>
+              <h3>Intensity</h3>
               <a id="frame-intensity-source" class="frame-source" href="https://github.com/kennedyk1/MID-3K-intensity/tree/main/images" target="_blank" rel="noopener">Original 16-bit intensity PNG ↗</a>
             </article>
           </div>
@@ -415,6 +414,6 @@ T_thermal_from_color =
   <footer>
     <div class="wrap"><span>MID-3K · Multimodal ISR Dataset</span><span><a href="https://github.com/kennedyk1/MID-3K/blob/main/README.md">Technical README</a> · <a href="https://github.com/kennedyk1/MID-3K">GitHub repository</a></span></div>
   </footer>
-  <script type="module" src="frame-viewer.js?v=viridis-2"></script>
+  <script type="module" src="frame-viewer.js?v=clean-captions-1"></script>
 </body>
 </html>

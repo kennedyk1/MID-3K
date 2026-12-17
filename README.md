@@ -40,7 +40,7 @@ The **Viridis Colormap** checkbox is enabled by default and colours **only depth
 
 Depth and intensity are single-channel **uint16 PNGs without colormap**. Depth stores **radial range `hypot(x, y, z)` in LiDAR coordinates**, with `range_metres = pixel × 0.004`; it does not store camera-axis Z depth. Intensity stores one sensor unit per pixel level. A zero range pixel has no estimate. Both display modes use the valid 2nd–98th percentile values for each frame and the range map to identify missing estimates; the original numeric files are unchanged.
 
-The bilateral parameters are **window 13 px**, **range edge threshold 0.080**, **minimum cluster points 2**, and **foreground/background ratio 0.15**. Original PNG links are available below each panel.
+The bilateral parameters are **window 13 px**, **range edge threshold 0.080**, **minimum cluster points 2**, and **foreground/background ratio 0.15**. Image cards show the modality title and original-PNG link, with sensor specifications, units and display-contrast values omitted from their captions.
 
 ## Sensors and derived modalities
 

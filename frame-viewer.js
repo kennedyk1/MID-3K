@@ -27,12 +27,6 @@
     canvas.setAttribute("aria-label", `${labels[key]} · ${canvas.dataset.colormap} · ${frame.name}`);
     canvas.hidden = false;
     byId(`frame-${key}-placeholder`).hidden = true;
-    if (map.limits) {
-      const [low, high] = map.limits;
-      const scale = key === "depth" ? 0.004 : 1;
-      const unit = key === "depth" ? "m" : "a.u.";
-      byId(`frame-${key}-scale`).textContent = `Display contrast: ${(low * scale).toFixed(2)}–${(high * scale).toFixed(2)} ${unit}`;
-    }
     frame.loaded.add(key);
   }
 
@@ -113,7 +107,6 @@
       placeholder.hidden = false;
       placeholder.textContent = `Loading ${labels[key]}…`;
       byId(`frame-${key}-source`).href = frame.urls[key];
-      if (key === "depth" || key === "intensity") byId(`frame-${key}-scale`).textContent = "";
     }
     const url = new URL(location.href);
     url.searchParams.set("frame", String(index + 1));
